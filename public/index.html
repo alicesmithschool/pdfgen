@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .section h2 {
+            color: #374151;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: #4f46e5;
+            background: #f8fafc;
+        }
+
+        .upload-area.dragover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .template-list,
+        .document-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .template-item,
+        .document-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .template-item h3,
+        .document-item h3 {
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .template-item p,
+        .document-item p {
+            color: #6b7280;
+            margin-bottom: 15px;
+        }
+
+        .variables {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .variable-tag {
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .data-input {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .json-input {
+            width: 100%;
+            height: 200px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.875rem;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Document Generator</h1>
+            <p>Upload templates, add data, and generate personalized documents instantly</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Template Upload Section -->
+            <div class="section">
+                <h2>📁 Upload Template</h2>
+                <div id="uploadSection">
+                <div class="upload-area" id="templateUpload">
+                    <div>
+                            <h3>📄 Drop your template here or click to browse</h3>
+                        <p>Supports .docx files with preserved formatting, tables, images, and logos</p>
+                        <p><strong>Formatting preserved:</strong> Fonts, colors, tables, images, logos, headers, footers</p>
+                        <input type="file" id="templateFile" accept=".docx" style="display: none;">
+                            <button class="btn" onclick="selectTemplate()">
+                            Choose DOCX File
+                        </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="templateInfo" style="display: none;">
+                    <div class="template-item">
+                        <h3 id="currentTemplateName">Template Name</h3>
+                        <p id="currentTemplateDetails">Template details</p>
+                        <div class="variables" id="currentTemplateVariables"></div>
+                        <button class="btn btn-success" onclick="confirmUpload()">Upload Template</button>
+                        <button class="btn btn-secondary" onclick="changeTemplate()">Change Template</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates List -->
+            <div class="section">
+                <h2>📋 Your Templates</h2>
+                <div id="templatesList" class="template-list">
+                    <p style="text-align: center; color: #6b7280;">No templates uploaded yet</p>
+                </div>
+            </div>
+
+            <!-- Document Generation -->
+            <div class="section" id="generationSection" style="display: none;">
+                <h2>⚡ Generate Document</h2>
+                <div class="form-group">
+                    <label for="selectedTemplate">Select Template</label>
+                    <select id="selectedTemplate">
+                        <option value="">Choose a template...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="outputFormat">Output Format</label>
+                    <select id="outputFormat">
+                        <option value="docx">Word Document (.docx)</option>
+                        <option value="pdf">PDF Document (.pdf)</option>
+                    </select>
+                </div>
+
+                <div class="data-input">
+                    <h3>📊 Data Input</h3>
+                    <div class="form-group">
+                        <label for="dataInput">JSON Data (use {{variable}} format)</label>
+                        <textarea id="dataInput" class="json-input" placeholder='{"name": "John Doe", "amount": "$100", "date": "2024-01-15"}'></textarea>
+                    </div>
+                    <button class="btn btn-success" onclick="generateDocument()">Generate Document</button>
+                </div>
+            </div>
+
+            <!-- Generated Documents -->
+            <div class="section">
+                <h2>📄 Generated Documents</h2>
+                <div id="documentsList" class="document-list">
+                    <p style="text-align: center; color: #6b7280;">No documents generated yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let templates = [];
+        let documents = [];
+        let currentTemplate = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTemplates();
+            loadDocuments();
+            setupFileUpload();
+        });
+
+        // Setup file upload with drag and drop
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('templateUpload');
+            const fileInput = document.getElementById('templateFile');
+
+            uploadArea.addEventListener('click', (e) => {
+                // Only trigger file input if clicking on the upload area itself, not on buttons
+                if (e.target === uploadArea || e.target.tagName === 'H3' || e.target.tagName === 'P') {
+                    selectTemplate();
+                }
+            });
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFileSelection(fileInput.files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelection(e.target.files[0]);
+                }
+            });
+
+            // Prevent multiple file selection dialogs
+            fileInput.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        }
+
+        // Select template file
+        function selectTemplate() {
+            const fileInput = document.getElementById('templateFile');
+            fileInput.click();
+        }
+
+        // Handle file selection
+        function handleFileSelection(file) {
+            if (!file) return;
+
+            if (file.type !== 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid File Type',
+                    text: 'Please select a .docx file for proper formatting preservation',
+                    confirmButtonColor: '#4f46e5'
+                });
+                return;
+            }
+
+            // Store current template
+            currentTemplate = {
+                file: file,
+                name: file.name.replace('.docx', ''),
+                size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+                type: file.type
+            };
+
+            // Show template info
+            showTemplateInfo();
+        }
+
+        // Show template information
+        function showTemplateInfo() {
+            if (!currentTemplate) return;
+
+            document.getElementById('currentTemplateName').textContent = currentTemplate.name;
+            document.getElementById('currentTemplateDetails').textContent = 
+                `Size: ${currentTemplate.size} | Type: ${currentTemplate.type}`;
+
+            // Hide upload area, show template info
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('templateInfo').style.display = 'block';
+        }
+
+        // Change template
+        function changeTemplate() {
+            currentTemplate = null;
+            document.getElementById('templateFile').value = '';
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('templateInfo').style.display = 'none';
+        }
+
+        // Confirm upload with SweetAlert
+        async function confirmUpload() {
+            if (!currentTemplate) return;
+
+            const result = await Swal.fire({
+                title: 'Upload Template?',
+                html: `
+                    <div style="text-align: left;">
+                        <p><strong>Name:</strong> ${currentTemplate.name}</p>
+                        <p><strong>Size:</strong> ${currentTemplate.size}</p>
+                        <p><strong>Type:</strong> ${currentTemplate.type}</p>
+                    </div>
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Upload!',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#4f46e5',
+                cancelButtonColor: '#6b7280'
+            });
+
+            if (result.isConfirmed) {
+                await uploadTemplate();
+            }
+        }
+
+        // Upload template
+        async function uploadTemplate() {
+            if (!currentTemplate) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'No Template Selected',
+                    text: 'Please select a template file first',
+                    confirmButtonColor: '#4f46e5'
+                });
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('template', currentTemplate.file);
+            formData.append('name', currentTemplate.name);
+
+            try {
+                // Show loading dialog
+                Swal.fire({
+                    title: 'Uploading...',
+                    text: 'Please wait while we process your template',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                const response = await fetch('/api/templates', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const template = await response.json();
+                    
+                    // Add new template to existing templates
+                    templates.push(template);
+                    updateTemplatesList();
+                    updateTemplateSelect();
+                    
+                    // Success dialog
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Upload Successful!',
+                        text: `Template "${currentTemplate.name}" has been uploaded and processed`,
+                        confirmButtonColor: '#10b981',
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                    
+                    // Reset to upload state
+                    resetUploadState();
+                } else {
+                    const error = await response.json();
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Upload Failed',
+                        text: error.error || 'Something went wrong during upload',
+                        confirmButtonColor: '#ef4444'
+                    });
+                }
+            } catch (error) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'Upload Failed',
+                    text: error.message || 'Network error occurred',
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        }
+
+        // Reset upload state
+        function resetUploadState() {
+            currentTemplate = null;
+            document.getElementById('templateFile').value = '';
+            document.getElementById('uploadSection').style.display = 'block';
+            document.getElementById('templateInfo').style.display = 'none';
+        }
+
+        // Delete template
+        async function deleteTemplate(templateId) {
+            const template = templates.find(t => t.id === templateId);
+            if (!template) return;
+
+            const result = await Swal.fire({
+                title: 'Delete Template?',
+                text: `Are you sure you want to delete "${template.name}"?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Delete!',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch(`/api/templates/${templateId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        // Remove from local array
+                        templates = templates.filter(t => t.id !== templateId);
+                        updateTemplatesList();
+                        updateTemplateSelect();
+                        
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Template Deleted!',
+                            text: `Template "${template.name}" has been deleted`,
+                            confirmButtonColor: '#10b981',
+                            timer: 2000,
+                            timerProgressBar: true
+                        });
+                    } else {
+                        await Swal.fire({
+                            icon: 'error',
+                            title: 'Delete Failed',
+                            text: 'Failed to delete template',
+                            confirmButtonColor: '#ef4444'
+                        });
+                    }
+                } catch (error) {
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Delete Failed',
+                        text: error.message || 'Network error occurred',
+                        confirmButtonColor: '#ef4444'
+                    });
+                }
+            }
+        }
+
+        // Load templates
+        async function loadTemplates() {
+            try {
+                const response = await fetch('/api/templates');
+                if (response.ok) {
+                    templates = await response.json();
+                    updateTemplatesList();
+                    updateTemplateSelect();
+                }
+            } catch (error) {
+                console.error('Failed to load templates:', error);
+            }
+        }
+
+        // Update templates list
+        function updateTemplatesList() {
+            const list = document.getElementById('templatesList');
+            
+            if (templates.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #6b7280;">No templates uploaded yet</p>';
+                return;
+            }
+
+            list.innerHTML = templates.map(template => `
+                <div class="template-item">
+                    <h3>${template.name}</h3>
+                    <p>Uploaded: ${new Date(template.uploadDate).toLocaleDateString()}</p>
+                    ${template.variables.length > 0 ? `
+                        <div class="variables">
+                            <strong>Variables:</strong>
+                            ${template.variables.map(variable => `<span class="variable-tag">{{${variable}}}</span>`).join('')}
+                        </div>
+                    ` : '<p>No variables detected</p>'}
+                    <button class="btn btn-danger btn-sm" onclick="deleteTemplate('${template.id}')">Delete</button>
+                </div>
+            `).join('');
+
+            // Show generation section if templates exist
+            document.getElementById('generationSection').style.display = templates.length > 0 ? 'block' : 'none';
+        }
+
+        // Replace template
+        async function replaceTemplate() {
+            const result = await Swal.fire({
+                title: 'Replace Template?',
+                text: 'This will replace your current template. Are you sure?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Replace!',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280'
+            });
+
+            if (result.isConfirmed) {
+                resetUploadState();
+            }
+        }
+
+        // Update template select dropdown
+        function updateTemplateSelect() {
+            const select = document.getElementById('selectedTemplate');
+            if (templates.length === 0) {
+                select.innerHTML = '<option value="">No templates available</option>';
+                select.disabled = true;
+            } else {
+            select.innerHTML = '<option value="">Choose a template...</option>' +
+                    templates.map(template => `<option value="${template.id}">${template.name}</option>`).join('');
+                select.disabled = false;
+            }
+        }
+
+        // Generate document
+        async function generateDocument() {
+            const templateId = document.getElementById('selectedTemplate').value;
+            const dataInput = document.getElementById('dataInput').value;
+            const format = document.getElementById('outputFormat').value;
+
+            if (!templateId) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'No Template Selected',
+                    text: 'Please select a template first',
+                    confirmButtonColor: '#4f46e5'
+                });
+                return;
+            }
+
+            if (!dataInput.trim()) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'No Data Provided',
+                    text: 'Please enter JSON data for the template variables',
+                    confirmButtonColor: '#4f46e5'
+                });
+                return;
+            }
+
+            try {
+                const data = JSON.parse(dataInput);
+                const template = templates.find(t => t.id === templateId);
+                
+                // Show confirmation dialog
+                const result = await Swal.fire({
+                    title: 'Generate Document?',
+                    html: `
+                        <div style="text-align: left;">
+                            <p><strong>Template:</strong> ${template.name}</p>
+                            <p><strong>Format:</strong> ${format.toUpperCase()}</p>
+                            <p><strong>Variables:</strong> ${Object.keys(data).join(', ')}</p>
+                        </div>
+                    `,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Generate!',
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: '#10b981',
+                    cancelButtonColor: '#6b7280'
+                });
+
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                // Show loading dialog
+                Swal.fire({
+                    title: 'Generating...',
+                    text: 'Please wait while we create your document',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        templateId: templateId,
+                        data: data,
+                        format: format
+                    })
+                });
+
+                if (response.ok) {
+                    const document = await response.json();
+                    documents.push(document);
+                    updateDocumentsList();
+                    
+                    // Success dialog with download option
+                    const downloadResult = await Swal.fire({
+                        icon: 'success',
+                        title: 'Document Generated!',
+                        text: `Your ${format.toUpperCase()} document is ready`,
+                        showCancelButton: true,
+                        confirmButtonText: 'Download Now',
+                        cancelButtonText: 'Download Later',
+                        confirmButtonColor: '#10b981',
+                        cancelButtonColor: '#6b7280'
+                    });
+
+                    if (downloadResult.isConfirmed) {
+                        downloadDocument(document.id);
+                    }
+                } else {
+                    const error = await response.json();
+                    await Swal.fire({
+                        icon: 'error',
+                        title: 'Generation Failed',
+                        text: error.error || 'Something went wrong during generation',
+                        confirmButtonColor: '#ef4444'
+                    });
+                }
+            } catch (error) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Data',
+                    text: 'Please check your JSON format: ' + error.message,
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        }
+
+        // Load documents
+        async function loadDocuments() {
+            try {
+                const response = await fetch('/api/documents');
+                if (response.ok) {
+                    documents = await response.json();
+                    updateDocumentsList();
+                }
+            } catch (error) {
+                console.error('Failed to load documents:', error);
+            }
+        }
+
+        // Update documents list
+        function updateDocumentsList() {
+            const list = document.getElementById('documentsList');
+            
+            if (documents.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #6b7280;">No documents generated yet</p>';
+                return;
+            }
+
+            list.innerHTML = documents.map(doc => `
+                <div class="document-item">
+                    <h3>${doc.templateName}</h3>
+                    <p>Generated: ${new Date(doc.generatedDate).toLocaleString()}</p>
+                    <p>Format: ${doc.format.toUpperCase()}</p>
+                    <button class="btn" onclick="downloadDocument('${doc.id}')">
+                        Download ${doc.format.toUpperCase()}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Download document
+        async function downloadDocument(documentId) {
+            try {
+                const response = await fetch(`/api/download/${documentId}`);
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `document-${documentId}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    showStatus('Download started!', 'success');
+                } else {
+                    showStatus('Download failed', 'error');
+                }
+            } catch (error) {
+                showStatus('Download failed: ' + error.message, 'error');
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            // Remove existing status messages
+            const existingStatus = document.querySelector('.status');
+            if (existingStatus) {
+                existingStatus.remove();
+            }
+
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.innerHTML = `
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()" style="
+                    background: none; 
+                    border: none; 
+                    color: inherit; 
+                    font-size: 18px; 
+                    cursor: pointer; 
+                    margin-left: 10px;
+                    padding: 0;
+                ">×</button>
+            `;
+            
+            const mainContent = document.querySelector('.main-content');
+            mainContent.insertBefore(status, mainContent.firstChild);
+
+            // Auto-remove after different durations based on message type
+            const duration = type === 'error' ? 8000 : type === 'success' ? 6000 : 4000;
+            setTimeout(() => {
+                if (status.parentNode) {
+                    status.remove();
+                }
+            }, duration);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "student_name": "El Barto",
+  "date_of_birth": "15/03/2010",
+  "current_school": "Springfield Elementary",
+  "current_grade": "Grade 6",
+  "main_language": "English",
+  "years_at_school": "3",
+  "attitude_rating": "Good",
+  "behaviour_rating": "Satisfactory",
+  "attendance_rating": "Good",
+  "punctuality_rating": "Excellent",
+  "organisation_rating": "Good",
+  "initiative_rating": "Satisfactory",
+  "communication_rating": "Good",
+  "additional_comments": "Student shows good potential with room for improvement in behavior and initiative.",
+  "generation_date": "January 16, 2024"
+}

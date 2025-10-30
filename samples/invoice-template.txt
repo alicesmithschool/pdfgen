@@ -1,0 +1,39 @@
+INVOICE TEMPLATE
+
+Company Logo: [LOGO_PLACEHOLDER]
+
+===============================================
+
+INVOICE DETAILS
+===============================================
+
+Invoice Number: {{invoice_number}}
+Date: {{date}}
+Customer: {{customer_name}}
+
+===============================================
+
+ITEM DETAILS
+===============================================
+
+Item: {{item_name}}
+Quantity: {{quantity}}
+Unit Price: {{price}}
+Total Amount: {{total}}
+
+===============================================
+
+PAYMENT INFORMATION
+===============================================
+
+Payment Method: {{payment_method}}
+Due Date: {{due_date}}
+
+===============================================
+
+Thank you for your business!
+
+{{company_name}}
+{{company_address}}
+{{company_phone}}
+{{company_email}}

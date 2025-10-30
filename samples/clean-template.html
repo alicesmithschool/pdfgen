@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Education Report Template</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #333; }
+        .field { margin: 10px 0; }
+        .label { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Education Report</h1>
+    <h2>Application for Admission to The Alice Smith School</h2>
+    
+    <p>Dear Admissions Team,</p>
+    
+    <p>An application has been received for <span class="label">{{student_name}}</span>. Please complete the form below and return it via email to admissions.ep@alice-smith.edu.my to assist with the admissions process.</p>
+    
+    <h3>Student Information:</h3>
+    <div class="field">
+        <span class="label">Student name:</span> {{student_name}}
+    </div>
+    <div class="field">
+        <span class="label">Date of Birth (dd/mm/yyyy):</span> {{date_of_birth}}
+    </div>
+    <div class="field">
+        <span class="label">School name:</span> {{current_school}}
+    </div>
+    <div class="field">
+        <span class="label">Current year group/grade:</span> {{current_grade}}
+    </div>
+    
+    <h3>Additional Information:</h3>
+    <div class="field">
+        <span class="label">Main language of instruction:</span> {{main_language}}
+    </div>
+    <div class="field">
+        <span class="label">How long has the child been at your school (years):</span> {{years_at_school}}
+    </div>
+    
+    <h3>Student Evaluation:</h3>
+    <p>Please tick the box that best describes this student:</p>
+    <ul>
+        <li>☐ Excellent</li>
+        <li>☐ Good</li>
+        <li>☐ Satisfactory</li>
+        <li>☐ Poor</li>
+    </ul>
+    
+    <h3>Attributes to evaluate:</h3>
+    <div class="field">
+        <span class="label">Attitude:</span> {{attitude_rating}}
+    </div>
+    <div class="field">
+        <span class="label">Behaviour:</span> {{behaviour_rating}}
+    </div>
+    <div class="field">
+        <span class="label">Attendance:</span> {{attendance_rating}}
+    </div>
+    <div class="field">
+        <span class="label">Punctuality:</span> {{punctuality_rating}}
+    </div>
+    <div class="field">
+        <span class="label">Personal organisation:</span> {{organisation_rating}}
+    </div>
+    <div class="field">
+        <span class="label">Initiative:</span> {{initiative_rating}}
+    </div>
+    <div class="field">
+        <span class="label">Communication skills:</span> {{communication_rating}}
+    </div>
+    
+    <h3>Additional Comments:</h3>
+    <p>{{additional_comments}}</p>
+    
+    <p><strong>Generated on:</strong> {{generation_date}}</p>
+</body>
+</html>

@@ -1,0 +1,40 @@
+Education Report
+
+Application for Admission to The Alice Smith School
+
+Dear Admissions Team,
+
+An application has been received for {{student_name}}. Please complete the form below and return it via email to admissions.ep@alice-smith.edu.my to assist with the admissions process.
+
+Student Information:
+- Student name: {{student_name}}
+- Date of Birth (dd/mm/yyyy): {{date_of_birth}}
+- School name: {{current_school}}
+- Current year group/grade: {{current_grade}}
+
+Additional Information:
+- Main language of instruction: {{main_language}}
+- How long has the child been at your school (years): {{years_at_school}}
+
+Student Evaluation:
+
+Please tick the box that best describes this student:
+
+☐ Excellent
+☐ Good  
+☐ Satisfactory
+☐ Poor
+
+Attributes to evaluate:
+- Attitude: {{attitude_rating}}
+- Behaviour: {{behaviour_rating}}
+- Attendance: {{attendance_rating}}
+- Punctuality: {{punctuality_rating}}
+- Personal organisation: {{organisation_rating}}
+- Initiative: {{initiative_rating}}
+- Communication skills: {{communication_rating}}
+
+Additional Comments:
+{{additional_comments}}
+
+Generated on: {{generation_date}}

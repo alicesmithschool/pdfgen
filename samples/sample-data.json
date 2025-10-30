@@ -1,0 +1,8 @@
+{
+  "name": "John Doe",
+  "amount": "$1,250.00",
+  "date": "January 15, 2024",
+  "reference": "PAY-2024-001",
+  "company_name": "Acme Corporation",
+  "generation_date": "January 16, 2024"
+}

@@ -1,0 +1,18 @@
+Dear {{name}},
+
+Thank you for your recent payment of {{amount}} on {{date}}.
+
+We appreciate your business and look forward to serving you again.
+
+Payment Details:
+- Amount: {{amount}}
+- Date: {{date}}
+- Reference: {{reference}}
+
+If you have any questions, please don't hesitate to contact us.
+
+Best regards,
+{{company_name}}
+
+---
+This is an automated message generated on {{generation_date}}.
